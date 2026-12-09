@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>myDoctor — Find &amp; Book Nearby Specialist Doctors</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="brand" aria-label="myDoctor Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </span>
+        <span class="brand-text">my<strong>Doctor</strong></span>
+      </a>
+
+      <div class="header-actions">
+        <div class="city-selector-wrap">
+          <label for="citySelect" class="sr-only">Select City</label>
+          <span class="city-pin" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+              <circle cx="12" cy="10" r="3" />
+            </svg>
+          </span>
+          <select id="citySelect" class="city-select" aria-label="City">
+            <option value="Mysuru" selected>Mysuru</option>
+            <option value="Bengaluru">Bengaluru</option>
+            <option value="Chennai">Chennai</option>
+            <option value="Hyderabad">Hyderabad</option>
+          </select>
+        </div>
+
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Switch to dark mode" aria-pressed="false">🌙</button>
+
+        <button type="button" id="emergencyBtn" class="btn btn-emergency" aria-haspopup="dialog">
+          <span aria-hidden="true">🚑</span>
+          <span class="btn-label">Emergency</span>
+        </button>
+
+        <button type="button" id="savedBtn" class="btn btn-bookings" aria-pressed="false" title="Show only saved doctors">
+          <span aria-hidden="true">♥</span>
+          <span class="btn-label">Saved</span>
+          <span id="savedBadge" class="bookings-badge">0</span>
+        </button>
+
+        <button type="button" id="openBookingsBtn" class="btn btn-bookings" aria-haspopup="dialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          <span>My Bookings</span>
+          <span id="bookingsBadge" class="bookings-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Search Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="hero-copy">
+        <div class="hero-eyebrow">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span id="heroCityTagline">Mysuru • Verified Specialists &amp; Instant Slots</span>
+        </div>
+        <h1>Find trusted specialists near you and book in seconds.</h1>
+      </div>
+
+      <form id="searchForm" class="search-bar" autocomplete="off">
+        <!-- Neighborhood Autocomplete -->
+        <div class="search-field neighborhood-field">
+          <span class="field-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </span>
+          <div class="input-wrap">
+            <label for="neighborhoodInput" class="field-label">Neighborhood</label>
+            <input
+              type="text"
+              id="neighborhoodInput"
+              placeholder="All neighborhoods in Mysuru"
+              aria-label="Neighborhood"
+              aria-autocomplete="list"
+              aria-controls="neighborhoodDropdown"
+            />
+          </div>
+          <button type="button" id="clearNeighborhoodBtn" class="clear-input-btn hidden" aria-label="Clear neighborhood">&times;</button>
+          <div id="neighborhoodDropdown" class="autocomplete-dropdown hidden" role="listbox"></div>
+        </div>
+
+        <div class="search-divider" aria-hidden="true"></div>
+
+        <!-- Symptom / Specialty / Doctor Search Autocomplete -->
+        <div class="search-field query-field">
+          <span class="field-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </span>
+          <div class="input-wrap">
+            <label for="queryInput" class="field-label">Doctor, Specialty, or Symptom</label>
+            <input
+              type="text"
+              id="queryInput"
+              placeholder="e.g., Chest pain, Dermatology, Dr. Ananya..."
+              aria-label="Search doctors, specialties, or symptoms"
+              aria-autocomplete="list"
+              aria-controls="queryDropdown"
+            />
+          </div>
+          <button type="button" id="clearQueryBtn" class="clear-input-btn hidden" aria-label="Clear search">&times;</button>
+          <div id="queryDropdown" class="autocomplete-dropdown hidden" role="listbox"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary search-submit">Search</button>
+      </form>
+
+      <!-- Quick Symptom Chips -->
+      <div class="quick-prompts" aria-label="Common symptoms">
+        <span class="quick-label">Common:</span>
+        <button type="button" class="quick-chip" data-query="Chest pain">Chest pain</button>
+        <button type="button" class="quick-chip" data-query="Acne">Acne &amp; skin</button>
+        <button type="button" class="quick-chip" data-query="Knee pain">Knee pain</button>
+        <button type="button" class="quick-chip" data-query="Migraine">Migraine</button>
+        <button type="button" class="quick-chip" data-query="Child fever">Child fever</button>
+        <button type="button" class="quick-chip" data-query="PCOS">PCOS care</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specialty Pills Bar -->
+  <nav class="specialty-bar" aria-label="Filter by specialty">
+    <div class="container">
+      <div id="specialtyPills" class="specialty-pills"></div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace -->
+  <main class="container main-layout">
+    <!-- Mobile Filter Drawer Overlay -->
+    <div id="sidebarBackdrop" class="backdrop hidden"></div>
+
+    <!-- Sidebar Filters -->
+    <aside id="filterSidebar" class="filter-sidebar" aria-label="Filters">
+      <div class="sidebar-header">
+        <div class="sidebar-title-wrap">
+          <h2>Filters</h2>
+          <span id="activeFilterCount" class="filter-count-pill hidden">0</span>
+        </div>
+        <div class="sidebar-header-actions">
+          <button type="button" id="resetFiltersBtn" class="btn-link">Reset all</button>
+          <button type="button" id="closeMobileFiltersBtn" class="close-sidebar-btn" aria-label="Close filters">&times;</button>
+        </div>
+      </div>
+
+      <!-- Availability -->
+      <div class="filter-group">
+        <h3>Availability</h3>
+        <div class="radio-pills" id="availabilityFilter">
+          <label class="choice-chip">
+            <input type="radio" name="availability" value="any" checked />
+            <span>Any Time</span>
+          </label>
+          <label class="choice-chip">
+            <input type="radio" name="availability" value="today" />
+            <span>Today</span>
+          </label>
+          <label class="choice-chip">
+            <input type="radio" name="availability" value="tomorrow" />
+            <span>By Tomorrow</span>
+          </label>
+          <label class="choice-chip">
+            <input type="radio" name="availability" value="3days" />
+            <span>Next 3 Days</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Consultation Mode -->
+      <div class="filter-group">
+        <h3>Consultation Mode</h3>
+        <div class="segmented-control" id="modeFilter">
+          <button type="button" class="seg-btn active" data-mode="all">All</button>
+          <button type="button" class="seg-btn" data-mode="in-person">In-Person</button>
+          <button type="button" class="seg-btn" data-mode="video">Video</button>
+        </div>
+      </div>
+
+      <!-- Distance Slider -->
+      <div class="filter-group">
+        <div class="filter-label-row">
+          <h3>Distance</h3>
+          <span id="distanceValue" class="range-value">Within 15 km</span>
+        </div>
+        <input type="range" id="distanceSlider" min="1" max="15" value="15" step="1" class="range-slider" aria-label="Maximum distance in kilometers" />
+        <div class="range-bounds">
+          <span>1 km</span>
+          <span>15 km</span>
+        </div>
+      </div>
+
+      <!-- Consultation Fee -->
+      <div class="filter-group">
+        <h3>Consultation Fee</h3>
+        <div class="radio-stack" id="feeFilter">
+          <label class="radio-row">
+            <input type="radio" name="fee" value="any" checked />
+            <span>Any Fee</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="fee" value="0-500" />
+            <span>Under ₹500</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="fee" value="500-800" />
+            <span>₹500 – ₹800</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="fee" value="800+" />
+            <span>₹800 &amp; above</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Minimum Rating -->
+      <div class="filter-group">
+        <h3>Patient Rating</h3>
+        <div class="radio-pills" id="ratingFilter">
+          <label class="choice-chip">
+            <input type="radio" name="rating" value="0" checked />
+            <span>Any</span>
+          </label>
+          <label class="choice-chip">
+            <input type="radio" name="rating" value="4.5" />
+            <span>★ 4.5+</span>
+          </label>
+          <label class="choice-chip">
+            <input type="radio" name="rating" value="4.8" />
+            <span>★ 4.8+</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Gender -->
+      <div class="filter-group">
+        <h3>Doctor Gender</h3>
+        <div class="segmented-control" id="genderFilter">
+          <button type="button" class="seg-btn active" data-gender="any">Any</button>
+          <button type="button" class="seg-btn" data-gender="Female">Female</button>
+          <button type="button" class="seg-btn" data-gender="Male">Male</button>
+        </div>
+      </div>
+
+      <button type="button" id="applyMobileFiltersBtn" class="btn btn-primary mobile-apply-btn">Show Doctors</button>
+    </aside>
+
+    <!-- Results Column -->
+    <section class="results-column" aria-label="Search results">
+      <!-- Toolbar -->
+      <div class="results-toolbar">
+        <div class="results-summary">
+          <button type="button" id="openMobileFiltersBtn" class="btn btn-outline mobile-filter-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" />
+            </svg>
+            <span>Filters</span>
+            <span id="mobileFilterBadge" class="filter-count-pill hidden">0</span>
+          </button>
+          <div>
+            <p id="resultsCountText" class="results-count">Showing 12 specialists in Mysuru</p>
+            <div id="activeChipsRow" class="active-chips-row"></div>
+          </div>
+        </div>
+
+        <div class="toolbar-controls">
+          <div class="sort-wrap">
+            <label for="sortSelect" class="sort-label">Sort:</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="relevance">Recommended</option>
+              <option value="distance">Distance: Nearest</option>
+              <option value="rating">Rating: Highest</option>
+              <option value="fee-asc">Fee: Low to High</option>
+              <option value="fee-desc">Fee: High to Low</option>
+              <option value="availability">Earliest Available</option>
+            </select>
+          </div>
+
+          <div class="view-toggle" role="group" aria-label="View mode">
+            <button type="button" id="listViewBtn" class="view-btn active" aria-pressed="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" x2="21" y1="6" y2="6" />
+                <line x1="8" x2="21" y1="12" y2="12" />
+                <line x1="8" x2="21" y1="18" y2="18" />
+                <line x1="3" x2="3.01" y1="6" y2="6" />
+                <line x1="3" x2="3.01" y1="12" y2="12" />
+                <line x1="3" x2="3.01" y1="18" y2="18" />
+              </svg>
+              <span>List</span>
+            </button>
+            <button type="button" id="mapViewBtn" class="view-btn" aria-pressed="false">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" />
+                <line x1="9" x2="9" y1="3" y2="18" />
+                <line x1="15" x2="15" y1="6" y2="21" />
+              </svg>
+              <span>Map</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Doctor Cards List View -->
+      <div id="doctorListView" class="doctor-list"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="empty-state hidden">
+        <div class="empty-icon" aria-hidden="true">🩺</div>
+        <h3>No matching specialists found</h3>
+        <p>Try widening your distance slider, clearing neighborhood or symptom filters, or switching consultation mode.</p>
+        <button type="button" id="emptyResetBtn" class="btn btn-primary">Reset All Filters</button>
+      </div>
+
+      <!-- Interactive Map View -->
+      <div id="doctorMapView" class="map-view-container hidden" aria-label="Interactive clinic map">
+        <div class="map-canvas-wrap">
+          <div class="map-top-pill">
+            <span id="mapCityHeading">Mysuru Specialist Map</span>
+            <span class="map-hint">Click any pin to preview &amp; quick-book</span>
+          </div>
+
+          <div class="map-zoom-controls">
+            <button type="button" id="zoomInBtn" class="map-ctrl-btn" aria-label="Zoom in">+</button>
+            <button type="button" id="zoomOutBtn" class="map-ctrl-btn" aria-label="Zoom out">&minus;</button>
+            <button type="button" id="zoomResetBtn" class="map-ctrl-btn" aria-label="Reset map zoom">⌖</button>
+          </div>
+
+          <div id="mapSurface" class="map-surface">
+            <!-- Stylized city roads & grid rendered cleanly in CSS + SVG -->
+            <svg class="map-roads-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M 8 24 Q 50 14 92 26" class="road-ring" />
+              <path d="M 10 78 Q 52 89 90 74" class="road-ring" />
+              <path d="M 18 10 Q 12 52 22 92" class="road-ring" />
+              <path d="M 82 10 Q 88 50 79 92" class="road-ring" />
+              <path d="M 5 52 L 95 48" class="road-main" />
+              <path d="M 50 5 L 52 95" class="road-main" />
+              <path d="M 22 20 L 76 80" class="road-sec" />
+              <path d="M 75 20 L 24 80" class="road-sec" />
+            </svg>
+            <div id="mapLandmarksLayer" class="map-layer"></div>
+            <div id="mapNeighborhoodsLayer" class="map-layer"></div>
+            <div id="mapPinsLayer" class="map-layer"></div>
+          </div>
+
+          <!-- Floating Quick-Book Card -->
+          <div id="mapQuickCard" class="map-quick-card hidden" role="region" aria-label="Selected doctor quick book"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Doctor Profile Modal -->
+  <div id="profileModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-card profile-modal-card">
+      <button type="button" class="modal-close" data-close-modal="profileModal" aria-label="Close profile">&times;</button>
+      <div id="profileModalBody"></div>
+    </div>
+  </div>
+
+  <!-- 4-Step Booking Modal -->
+  <div id="bookingModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="bookingModalTitle">
+    <div class="modal-card booking-modal-card">
+      <div class="booking-modal-header">
+        <div>
+          <span class="booking-eyebrow">Appointment Booking</span>
+          <h2 id="bookingModalTitle">Book Consultation</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="bookingModal" aria-label="Close booking">&times;</button>
+      </div>
+
+      <!-- 4-Step Progress Indicator -->
+      <ol class="stepper" id="bookingStepper" aria-label="Booking progress">
+        <li class="step-item active" data-step="1">
+          <span class="step-num">1</span>
+          <span class="step-label">Slot</span>
+        </li>
+        <li class="step-item" data-step="2">
+          <span class="step-num">2</span>
+          <span class="step-label">Patient</span>
+        </li>
+        <li class="step-item" data-step="3">
+          <span class="step-num">3</span>
+          <span class="step-label">Review</span>
+        </li>
+        <li class="step-item" data-step="4">
+          <span class="step-num">4</span>
+          <span class="step-label">Confirmed</span>
+        </li>
+      </ol>
+
+      <div id="bookingDoctorStrip" class="booking-doctor-strip"></div>
+      <div id="bookingStepBody" class="booking-step-body"></div>
+      <div id="bookingStepFooter" class="booking-step-footer"></div>
+    </div>
+  </div>
+
+  <!-- My Bookings Slide-Over Drawer -->
+  <div id="bookingsDrawerBackdrop" class="backdrop hidden"></div>
+  <aside id="bookingsDrawer" class="bookings-drawer hidden" role="dialog" aria-modal="true" aria-labelledby="bookingsDrawerTitle">
+    <div class="drawer-header">
+      <div>
+        <h2 id="bookingsDrawerTitle">My Bookings</h2>
+        <p class="drawer-subtitle">Saved automatically on this device</p>
+      </div>
+      <button type="button" id="closeBookingsDrawerBtn" class="modal-close static-close" aria-label="Close bookings drawer">&times;</button>
+    </div>
+
+    <div class="drawer-tabs" role="tablist">
+      <button type="button" class="drawer-tab active" data-tab="upcoming" role="tab" aria-selected="true">
+        Upcoming (<span id="upcomingCount">0</span>)
+      </button>
+      <button type="button" class="drawer-tab" data-tab="history" role="tab" aria-selected="false">
+        Past &amp; Cancelled (<span id="historyCount">0</span>)
+      </button>
+    </div>
+
+    <div id="bookingsDrawerBody" class="drawer-body"></div>
+  </aside>
+
+  <!-- Compare Tray (appears when doctors are selected) -->
+  <div id="compareTray" class="compare-tray hidden" aria-label="Doctors selected for comparison"></div>
+
+  <!-- Compare Modal -->
+  <div id="compareModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card compare-modal-card">
+      <button type="button" class="modal-close" data-close-modal="compareModal" aria-label="Close comparison">&times;</button>
+      <div id="compareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Emergency Helplines Modal -->
+  <div id="emergencyModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="emergencyModalTitle">
+    <div class="modal-card emergency-modal-card">
+      <button type="button" class="modal-close" data-close-modal="emergencyModal" aria-label="Close emergency help">&times;</button>
+      <div class="emergency-banner">
+        <span class="emergency-icon" aria-hidden="true">🚨</span>
+        <div>
+          <h2 id="emergencyModalTitle">Emergency help</h2>
+          <p>Chest pain with sweating or breathlessness, signs of stroke (face drooping, arm weakness, slurred speech), severe bleeding, trouble breathing, or a collapse need help right now. Call instead of waiting for an appointment.</p>
+        </div>
+      </div>
+      <div class="helpline-grid">
+        <a class="helpline-card primary" href="tel:112"><strong>112</strong><span>National emergency number</span></a>
+        <a class="helpline-card" href="tel:108"><strong>108</strong><span>Ambulance</span></a>
+        <a class="helpline-card" href="tel:102"><strong>102</strong><span>Ambulance for pregnancy &amp; child care</span></a>
+        <a class="helpline-card" href="tel:1091"><strong>1091</strong><span>Women helpline</span></a>
+        <a class="helpline-card" href="tel:1098"><strong>1098</strong><span>Childline</span></a>
+        <a class="helpline-card" href="tel:14416"><strong>14416</strong><span>Tele-MANAS mental health support</span></a>
+      </div>
+      <p class="emergency-note">Numbers are for India and availability can vary by state. myDoctor is for planned consultations and is not an emergency service.</p>
+    </div>
+  </div>
+
+  <!-- Reschedule Modal -->
+  <div id="rescheduleModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="rescheduleModalTitle">
+    <div class="modal-card booking-modal-card">
+      <div class="booking-modal-header">
+        <div>
+          <span class="booking-eyebrow">Reschedule</span>
+          <h2 id="rescheduleModalTitle">Pick a new time</h2>
+        </div>
+        <button type="button" class="modal-close" data-close-modal="rescheduleModal" aria-label="Close reschedule">&times;</button>
+      </div>
+      <div id="rescheduleBody" class="booking-step-body"></div>
+      <div id="rescheduleFooter" class="booking-step-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</body>
+</html>
